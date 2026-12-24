@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XD STUDIOS | Tienda Oficial de Juegos y APKs</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Orbitron para estética gamer -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        gaming: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        neonPurple: '#a855f7',
+                        neonCyan: '#06b6d4',
+                        neonGreen: '#10b981',
+                        darkBg: '#09090b',
+                        darkCard: '#12121a',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para estética neón y scrollbar */
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            overflow-x: hidden;
+        }
+        
+        /* Scrollbar estilizado */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a855f7;
+        }
+
+        /* Efectos de brillo neón */
+        .glow-purple {
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.35);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px -10px rgba(168, 85, 247, 0.45);
+            border-color: rgba(168, 85, 247, 0.6);
+        }
+
+        /* Fondo con cuadrícula sutil */
+        .bg-grid {
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Animación de pulso suave */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-grid min-h-screen flex flex-col">
+
+    <!-- Notificación Toast (en lugar de alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-3 max-w-sm w-full px-4 pointer-events-none"></div>
+
+    <!-- Barra de Navegación Superior -->
+    <header class="sticky top-0 z-40 bg-darkBg/85 backdrop-blur-xl border-b border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20 gap-4">
+                
+                <!-- Logo XD STUDIOS -->
+                <a href="#" onclick="resetFilters()" class="flex items-center gap-2.5 group shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-105 transition-transform">
+                        <span class="font-gaming font-black text-white text-lg tracking-tighter">XD</span>
+                    </div>
+                    <div class="hidden sm:block">
+                        <span class="font-gaming font-bold text-xl tracking-wider text-white">XD <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">STUDIOS</span></span>
+                        <span class="block text-[10px] text-zinc-400 tracking-widest uppercase -mt-1">Store & APK Hub</span>
+                    </div>
+                </a>
+
+                <!-- Buscador en tiempo real -->
+                <div class="flex-1 max-w-md relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput"
+                        oninput="handleSearch(this.value)"
+                        placeholder="Buscar juegos o APKs..." 
+                        class="w-full bg-zinc-900/90 border border-zinc-700/80 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-zinc-400 outline-none transition-all"
+                    >
+                </div>
+
+                <!-- Botones de Acción (Admin & Carrito) -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <!-- Botón Subir APK / Panel Admin -->
+                    <button 
+                        onclick="openAdminModal()"
+                        class="flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-purple-600/30 transition-all active:scale-95"
+                        title="Subir APK o administrar juegos"
+                    >
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span class="hidden md:inline">Subir APK / Admin</span>
+                        <span class="md:hidden">Subir</span>
+                    </button>
+
+                    <!-- Botón Carrito -->
+                    <button 
+                        onclick="toggleCartDrawer(true)"
+                        class="relative p-2.5 sm:px-4 sm:py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-white transition-all active:scale-95 flex items-center gap-2"
+                        aria-label="Abrir carrito"
+                    >
+                        <i class="fa-solid fa-cart-shopping text-cyan-400"></i>
+                        <span class="hidden sm:inline text-sm font-medium">Carrito</span>
+                        <span id="cartCount" class="absolute -top-2 -right-2 sm:static sm:top-auto sm:right-auto bg-cyan-500 text-zinc-950 text-xs font-extrabold px-2 py-0.5 rounded-full min-w-[20px] text-center">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sección Hero (Banner Principal) -->
+    <section class="relative overflow-hidden border-b border-zinc-800/60">
+        <!-- Luces de fondo decorativas -->
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-500/15 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold mb-4">
+                        <span class="w-2 h-2 rounded-full bg-neonGreen animate-pulse"></span>
+                        Plataforma Oficial de XD STUDIOS
+                    </div>
+                    <h1 class="font-gaming text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-4">
+                        COMPRA JUEGOS Y <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-fuchsia-400 to-cyan-400">DESCARGA APKS</span>
+                    </h1>
+                    <p class="text-zinc-400 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 mb-8">
+                        Explora los lanzamientos exclusivos de <strong class="text-white">XD STUDIOS</strong>. Adquiere títulos completos o descarga directamente nuestros APKs optimizados para Android.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                        <a href="#catalogo" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-zinc-950 font-bold text-sm shadow-lg shadow-cyan-500/25 transition-all active:scale-95 flex items-center gap-2">
+                            <i class="fa-solid fa-gamepad"></i> Explorar Catálogo
+                        </a>
+                        <button onclick="openAdminModal()" class="px-6 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-semibold text-sm transition-all active:scale-95 flex items-center gap-2">
+                            <i class="fa-brands fa-android text-neonGreen text-lg"></i> Subir mi APK
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tarjeta destacada decorativa en el Hero -->
+                <div class="lg:col-span-5 hidden sm:flex justify-center">
+                    <div class="relative w-full max-w-sm animate-float">
+                        <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-cyan-500 rounded-2xl blur-xl opacity-30"></div>
+                        <div class="relative bg-darkCard border border-purple-500/40 rounded-2xl p-5 shadow-2xl">
+                            <div class="h-44 rounded-xl bg-gradient-to-br from-indigo-900 via-purple-900 to-zinc-950 flex flex-col items-center justify-center relative overflow-hidden mb-4 border border-white/10">
+                                <i class="fa-solid fa-dragon text-6xl text-cyan-400 drop-shadow-[0_0_15px_rgba(6,182,212,0.8)]"></i>
+                                <span class="absolute top-3 left-3 bg-neonGreen/20 border border-neonGreen/50 text-neonGreen text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                                    APK OFICIAL
+                                </span>
+                                <span class="absolute bottom-3 right-3 bg-black/60 backdrop-blur-md text-white text-xs font-gaming px-2 py-1 rounded-lg">
+                                    v2.4
+                                </span>
+                            </div>
+                            <h3 class="font-gaming text-lg font-bold text-white">Publica tus propios juegos</h3>
+                            <p class="text-zinc-400 text-xs mt-1 mb-4">Sube archivos <code class="text-cyan-400 bg-cyan-950/60 px-1 py-0.5 rounded">.apk</code> desde tu dispositivo o vincula enlaces externos en segundos.</p>
+                            <div class="flex items-center justify-between text-xs font-semibold">
+                                <span class="text-purple-400"><i class="fa-solid fa-bolt mr-1"></i> Descarga directa</span>
+                                <span class="text-zinc-300"><i class="fa-solid fa-shield-halved mr-1 text-neonGreen"></i> 100% Seguro</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenido Principal: Filtros y Catálogo -->
+    <main id="catalogo" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <!-- Cabecera de Filtros -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+                <h2 class="font-gaming text-2xl font-bold text-white flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-gradient-to-b from-purple-500 to-cyan-400 rounded-full"></span>
+                    Catálogo de Juegos
+                </h2>
+                <p id="resultsCount" class="text-zinc-400 text-sm mt-1">Cargando títulos...</p>
+            </div>
+
+            <!-- Botones de Categorías -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0" id="categoryFilters">
+                <!-- Generado dinámicamente por JS -->
+            </div>
+        </div>
+
+        <!-- Grid de Juegos -->
+        <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Las tarjetas se renderizan con JavaScript -->
+        </div>
+
+        <!-- Estado vacío cuando no hay resultados -->
+        <div id="emptyState" class="hidden text-center py-16 px-4 bg-zinc-900/40 border border-dashed border-zinc-800 rounded-2xl">
+            <i class="fa-solid fa-ghost text-5xl text-zinc-600 mb-4"></i>
+            <h3 class="text-lg font-bold text-white mb-1">No se encontraron juegos</h3>
+            <p class="text-zinc-400 text-sm mb-4">Prueba con otra búsqueda o cambia de categoría.</p>
+            <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold transition-all">
+                Ver todos los juegos
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-800/80 bg-zinc-950/80 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center">
+                    <span class="font-gaming font-black text-white text-xs">XD</span>
+                </div>
+                <span class="font-gaming font-bold text-sm text-white">XD STUDIOS</span>
+            </div>
+            <p class="text-zinc-500 text-xs text-center sm:text-left">
+                © 2026 XD STUDIOS. Plataforma de distribución de juegos y APKs. Todos los derechos reservados.
+            </p>
+            <div class="flex items-center gap-4 text-zinc-400">
+                <a href="#" class="hover:text-purple-400 transition-colors"><i class="fa-brands fa-discord text-lg"></i></a>
+                <a href="#" class="hover:text-cyan-400 transition-colors"><i class="fa-brands fa-youtube text-lg"></i></a>
+                <a href="#" class="hover:text-pink-400 transition-colors"><i class="fa-brands fa-instagram text-lg"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         MODAL: DETALLES DEL JUEGO
+    =========================================== -->
+    <div id="gameDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-darkCard border border-zinc-700/80 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div id="gameDetailContent">
+                <!-- Contenido inyectado por JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: PANEL DE ADMIN / SUBIR APK
+    =========================================== -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-darkCard border border-purple-500/40 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+            <!-- Header del Modal -->
+            <div class="sticky top-0 z-10 bg-darkCard/95 backdrop-blur-md border-b border-zinc-800 px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-400">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-gaming font-bold text-lg text-white">Panel Admin · Subir APK</h3>
+                        <p class="text-xs text-zinc-400">Agrega o gestiona los juegos y APKs de XD STUDIOS</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminModal()" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Tabs del Panel Admin -->
+            <div class="flex border-b border-zinc-800 px-6 bg-zinc-900/40">
+                <button onclick="switchAdminTab('upload')" id="tabUpload" class="py-3 px-4 text-sm font-semibold border-b-2 border-purple-500 text-purple-400 transition-colors">
+                    <i class="fa-solid fa-plus mr-1.5"></i> Nuevo Juego / APK
+                </button>
+                <button onclick="switchAdminTab('manage')" id="tabManage" class="py-3 px-4 text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-list mr-1.5"></i> Gestionar Catálogo (<span id="adminTotalGames">0</span>)
+                </button>
+            </div>
+
+            <!-- Contenido Tab 1: Formulario de Subida -->
+            <div id="adminUploadSection" class="p-6">
+                <form id="addGameForm" onsubmit="handleAddGame(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Título -->
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Título del Juego *</label>
+                            <input type="text" id="newTitle" required placeholder="Ej: Cyber Drift Mobile" class="w-full bg-zinc-900 border border-zinc-700 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        </div>
+                        <!-- Categoría -->
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Categoría *</label>
+                            <select id="newCategory" required class="w-full bg-zinc-900 border border-zinc-700 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                                <option value="APK / Móvil">APK / Móvil</option>
+                                <option value="Acción">Acción</option>
+                                <option value="Aventura">Aventura</option>
+                                <option value="Terror">Terror</option>
+                                <option value="Retro">Retro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Precio -->
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Precio en USD (0 = Gratis)</label>
+                            <input type="number" id="newPrice" step="0.01" min="0" value="0" class="w-full bg-zinc-900 border border-zinc-700 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        </div>
+                        <!-- Plataforma -->
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Plataforma</label>
+                            <select id="newPlatform" class="w-full bg-zinc-900 border border-zinc-700 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                                <option value="Android APK">Android APK</option>
+                                <option value="PC (Windows)">PC (Windows)</option>
+                                <option value="PC / Android">PC / Android</option>
+                            </select>
+                        </div>
+                        <!-- Versión -->
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Versión</label>
+                            <input type="text" id="newVersion" value="1.0.0" placeholder="Ej: 1.2.0" class="w-full bg-zinc-900 border border-zinc-700 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Descripción -->
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Descripción *</label>
+                        <textarea id="newDescription" required rows="3" placeholder="Cuenta de qué trata tu juego, características principales..." class="w-full bg-zinc-900 border border-zinc-700 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+                    </div>
+
+                    <!-- Portada (URL o archivo local) -->
+                    <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
+                        <label class="block text-xs font-semibold text-zinc-300"><i class="fa-regular fa-image mr-1 text-purple-400"></i> Imagen de Portada (opcional)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="url" id="newImageUrl" placeholder="Pega una URL de imagen..." oninput="previewImageUrl(this.value)" class="w-full bg-zinc-950 border border-zinc-700 focus:border-purple-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            <label class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs text-zinc-200 cursor-pointer transition-colors">
+                                <i class="fa-solid fa-upload"></i> Subir desde PC/Móvil
+                                <input type="file" id="newImageFile" accept="image/*" onchange="handleImageFileSelect(this)" class="hidden">
+                            </label>
+                        </div>
+                        <div id="imagePreviewBox" class="hidden items-center gap-3 pt-2">
+                            <img id="imagePreview" src="" alt="Vista previa" class="w-16 h-16 rounded-lg object-cover border border-zinc-700">
+                            <span class="text-xs text-neonGreen"><i class="fa-solid fa-check-circle mr-1"></i> Portada cargada correctamente</span>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Archivo APK -->
+                    <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-950/30 to-zinc-900 border border-emerald-500/30 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-neonGreen flex items-center gap-1.5">
+                                <i class="fa-brands fa-android text-base"></i> Archivo APK o Enlace de Descarga Directa
+                            </label>
+                            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full">Recomendado</span>
+                        </div>
+
+                        <!-- Subir archivo APK local -->
+                        <div>
+                            <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-emerald-500/40 hover:border-emerald-400 rounded-xl cursor-pointer bg-zinc-950/50 hover:bg-zinc-950/80 transition-all">
+                                <div class="flex flex-col items-center justify-center pt-2 pb-2 text-center px-4">
+                                    <i class="fa-solid fa-file-arrow-up text-xl text-emerald-400 mb-1"></i>
+                                    <p id="apkFileLabel" class="text-xs text-zinc-300"><span class="font-semibold text-emerald-400">Haz clic para seleccionar tu .apk</span> desde este dispositivo</p>
+                                    <p id="apkFileSizeInfo" class="text-[11px] text-zinc-500 mt-0.5">El archivo funcionará para descargar durante esta sesión</p>
+                                </div>
+                                <input type="file" id="newApkFile" accept=".apk,application/vnd.android.package-archive" onchange="handleApkFileSelect(this)" class="hidden">
+                            </label>
+                        </div>
+
+                        <div class="flex items-center gap-2 text-zinc-500 text-xs">
+                            <div class="h-px bg-zinc-800 flex-1"></div>
+                            <span>O pega un enlace externo</span>
+                            <div class="h-px bg-zinc-800 flex-1"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <input type="url" id="newDownloadUrl" placeholder="Ej: https://mediafire.com/file/.../mi-juego.apk" class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            </div>
+                            <div>
+                                <input type="text" id="newFileSize" placeholder="Tamaño (Ej: 45 MB)" class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-zinc-400 leading-relaxed">
+                            <i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i>
+                            Los metadatos del juego se guardan en <code class="text-zinc-300">localStorage</code>. Para archivos <strong>.apk</strong> pesados que deban estar disponibles para otros usuarios permanentemente, recomendamos subir el APK a MediaFire, Google Drive o GitHub y pegar el enlace arriba.
+                        </p>
+                    </div>
+
+                    <!-- Botón Publicar -->
+                    <div class="flex items-center justify-end gap-3 pt-2">
+                        <button type="button" onclick="closeAdminModal()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm font-medium transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-bold text-sm shadow-lg shadow-purple-600/25 transition-all active:scale-95 flex items-center gap-2">
+                            <i class="fa-solid fa-rocket"></i> Publicar en XD STUDIOS
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Contenido Tab 2: Gestionar Juegos -->
+            <div id="adminManageSection" class="p-6 hidden">
+                <div id="adminGamesList" class="space-y-3">
+                    <!-- Lista dinámica de juegos para eliminar -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         DRAWER: CARRITO DE COMPRAS
+    =========================================== -->
+    <div id="cartOverlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden transition-opacity"></div>
+    <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-darkCard border-l border-zinc-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-5 border-b border-zinc-800 flex items-center justify-between">
+            <h3 class="font-gaming font-bold text-lg text-white flex items-center gap-2">
+                <i class="fa-solid fa-cart-shopping text-cyan-400"></i> Tu Carrito
+            </h3>
+            <button onclick="toggleCartDrawer(false)" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-3">
+            <!-- Items del carrito -->
+        </div>
+
+        <div class="p-5 border-t border-zinc-800 bg-zinc-950/60 space-y-4">
+            <div class="flex items-center justify-between text-base">
+                <span class="text-zinc-400 font-medium">Total a pagar:</span>
+                <span id="cartTotal" class="font-gaming font-black text-xl text-cyan-400">$0.00</span>
+            </div>
+            <button 
+                id="checkoutBtn"
+                onclick="openCheckoutModal()"
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold text-sm shadow-lg transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+                Finalizar Compra <i class="fa-solid fa-arrow-right ml-1.5"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==========================================
+         MODAL: CHECKOUT / PAGO SIMULADO
+    =========================================== -->
+    <div id="checkoutModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-darkCard border border-cyan-500/40 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div class="p-5 border-b border-zinc-800 flex items-center justify-between">
+                <h3 class="font-gaming font-bold text-lg text-white">Finalizar Compra</h3>
+                <button onclick="closeCheckoutModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="checkoutFormView" class="p-5 space-y-4">
+                <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between">
+                    <span class="text-sm text-zinc-400">Resumen del pedido</span>
+                    <span id="checkoutTotalAmount" class="font-gaming font-bold text-cyan-400">$0.00</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-2">Selecciona tu método de pago</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="paymentMethod" value="Pago Móvil" checked class="peer hidden">
+                            <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-700 peer-checked:border-cyan-400 peer-checked:bg-cyan-500/10 text-center transition-all">
+                                <i class="fa-solid fa-mobile-screen-button text-cyan-400 text-lg mb-1"></i>
+                                <span class="block text-xs font-semibold text-white">Pago Móvil</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="paymentMethod" value="Binance / Crypto" class="peer hidden">
+                            <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-700 peer-checked:border-amber-400 peer-checked:bg-amber-500/10 text-center transition-all">
+                                <i class="fa-solid fa-coins text-amber-400 text-lg mb-1"></i>
+                                <span class="block text-xs font-semibold text-white">Binance / USDT</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="paymentMethod" value="Tarjeta" class="peer hidden">
+                            <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-700 peer-checked:border-purple-400 peer-checked:bg-purple-500/10 text-center transition-all">
+                                <i class="fa-regular fa-credit-card text-purple-400 text-lg mb-1"></i>
+                                <span class="block text-xs font-semibold text-white">Tarjeta</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="paymentMethod" value="PayPal" class="peer hidden">
+                            <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-700 peer-checked:border-blue-400 peer-checked:bg-blue-500/10 text-center transition-all">
+                                <i class="fa-brands fa-paypal text-blue-400 text-lg mb-1"></i>
+                                <span class="block text-xs font-semibold text-white">PayPal</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="processCheckout()" class="w-full py-3 rounded-xl bg-gradient-to-r from-neonGreen to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-zinc-950 font-bold text-sm shadow-lg transition-all active:scale-95">
+                    Confirmar Pago <i class="fa-solid fa-check-circle ml-1"></i>
+                </button>
+            </div>
+
+            <!-- Vista de Éxito -->
+            <div id="checkoutSuccessView" class="hidden p-6 text-center space-y-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-neonGreen flex items-center justify-center mx-auto text-3xl">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <div>
+                    <h4 class="font-gaming text-xl font-bold text-white">¡Compra Exitosa!</h4>
+                    <p id="checkoutSuccessText" class="text-zinc-400 text-sm mt-1">Tu pedido ha sido procesado correctamente.</p>
+                </div>
+                <div id="purchasedDownloadsList" class="text-left space-y-2 max-h-40 overflow-y-auto bg-zinc-900/80 p-3 rounded-xl border border-zinc-800">
+                    <!-- Botones de descarga de los juegos comprados -->
+                </div>
+                <button onclick="closeCheckoutModal()" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm transition-colors">
+                    Volver a la tienda
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         LÓGICA JAVASCRIPT DE LA APLICACIÓN
+    =========================================== -->
+    <script>
+        // --- DATOS INICIALES PRECARGADOS ---
+        const DEFAULT_GAMES = [
+            {
+                id: 'xd-1',
+                title: 'Neon Runner XD',
+                category: 'APK / Móvil',
+                price: 0,
+                platform: 'Android APK',
+                version: '2.1.4',
+                size: '38 MB',
+                description: 'Corre a toda velocidad por una metrópolis cyberpunk esquivando láseres y recolectando núcleos de energía. Optimizado por XD STUDIOS para funcionar fluido en cualquier Android.',
+                gradient: 'from-purple-900 via-fuchsia-900 to-zinc-950',
+                icon: 'fa-person-running',
+                imageUrl: '',
+                downloadUrl: '#apk-demo-neon-runner',
+                isCustom: false
+            },
+            {
+                id: 'xd-2',
+                title: 'Shadow Protocol: Zero',
+                category: 'Acción',
+                price: 14.99,
+                platform: 'PC (Windows)',
+                version: '1.0.8',
+                size: '2.4 GB',
+                description: 'Shooter táctico en primera persona ambientado en estaciones espaciales abandonadas. Incluye campaña para un jugador y modo supervivencia.',
+                gradient: 'from-cyan-950 via-blue-900 to-zinc-950',
+                icon: 'fa-crosshairs',
+                imageUrl: '',
+                downloadUrl: '#demo-shadow-protocol',
+                isCustom: false
+            },
+            {
+                id: 'xd-3',
+                title: 'Ecos del Sótano',
+                category: 'Terror',
+                price: 0,
+                platform: 'Android APK',
+                version: '1.3.0',
+                size: '62 MB',
+                description: 'Sobrevive una noche atrapado en un complejo subterráneo con solo una linterna. Juego de terror psicológico indie desarrollado por XD STUDIOS.',
+                gradient: 'from-red-950 via-zinc-900 to-black',
+                icon: 'fa-skull',
+                imageUrl: '',
+                downloadUrl: '#apk-demo-ecos',
+                isCustom: false
+            },
+            {
+                id: 'xd-4',
+                title: 'Pixel Knight 88',
+                category: 'Retro',
+                price: 4.99,
+                platform: 'PC / Android',
+                version: '1.5.2',
+                size: '24 MB',
+                description: 'Aventura de plataformas estilo 16-bits con jefes épicos, secretos escondidos y banda sonora chiptune original.',
+                gradient: 'from-amber-900 via-orange-950 to-zinc-950',
+                icon: 'fa-shield-halved',
+                imageUrl: '',
+                downloadUrl: '#demo-pixel-knight',
+                isCustom: false
+            },
+            {
+                id: 'xd-5',
+                title: 'Drift Street Venezuela',
+                category: 'APK / Móvil',
+                price: 0,
+                platform: 'Android APK',
+                version: '3.0.1',
+                size: '84 MB',
+                description: 'Personaliza tu auto y quema caucho en pistas nocturnas llenas de neón. Controles táctiles suaves y modo libre.',
+                gradient: 'from-emerald-950 via-teal-900 to-zinc-950',
+                icon: 'fa-car-burst',
+                imageUrl: '',
+                downloadUrl: '#apk-demo-drift',
+                isCustom: false
+            },
+            {
+                id: 'xd-6',
+                title: 'Aether Odyssey',
+                category: 'Aventura',
+                price: 9.99,
+                platform: 'PC (Windows)',
+                version: '1.2.0',
+                size: '1.1 GB',
+                description: 'Explora islas flotantes llenas de acertijos antiguos y criaturas místicas en este RPG de mundo abierto.',
+                gradient: 'from-indigo-950 via-violet-900 to-zinc-950',
+                icon: 'fa-compass',
+                imageUrl: '',
+                downloadUrl: '#demo-aether',
+                isCustom: false
+            }
+        ];
+
+        const CATEGORIES = ['Todos', 'APK / Móvil', 'Acción', 'Aventura', 'Terror', 'Retro'];
+
+        // --- ESTADO GLOBAL ---
+        let games = [];
+        let cart = [];
+        let currentCategory = 'Todos';
+        let searchQuery = '';
+
+        // Almacén temporal en memoria para archivos Blob (.apk subidos en esta sesión)
+        const sessionApkBlobs = {};
+        let pendingApkFile = null;
+        let pendingImageDataUrl = '';
+
+        // --- INICIALIZACIÓN ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            renderCategories();
+            renderGames();
+            updateCartUI();
+        });
+
+        function loadFromStorage() {
+            try {
+                const savedGames = localStorage.getItem('xd_studios_games');
+                if (savedGames) {
+                    games = JSON.parse(savedGames);
+                } else {
+                    games = [...DEFAULT_GAMES];
+                    saveGamesToStorage();
+                }
+
+                const savedCart = localStorage.getItem('xd_studios_cart');
+                if (savedCart) {
+                    cart = JSON.parse(savedCart);
+                }
+            } catch (e) {
+                console.error('Error cargando localStorage:', e);
+                games = [...DEFAULT_GAMES];
+                cart = [];
+            }
+        }
+
+        function saveGamesToStorage() {
+            try {
+                localStorage.setItem('xd_studios_games', JSON.stringify(games));
+            } catch (e) {
+                console.warn('No se pudo guardar en localStorage (posible límite de espacio):', e);
+                showToast('Aviso: el espacio local está lleno, algunos datos pueden no persistir.', 'warning');
+            }
+        }
+
+        function saveCartToStorage() {
+            try {
+                localStorage.setItem('xd_studios_cart', JSON.stringify(cart));
+            } catch (e) {
+                console.error('Error guardando carrito:', e);
+            }
+        }
+
+        // --- RENDERIZADO DE CATEGORÍAS ---
+        function renderCategories() {
+            const container = document.getElementById('categoryFilters');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = cat === currentCategory;
+                return `
+                    <button 
+                        onclick="setCategory('${cat}')"
+                        class="shrink-0 px-4 py-2 rounded-xl text-xs font-semibold transition-all border ${
+                            isActive 
+                                ? 'bg-purple-600 text-white border-purple-400 shadow-lg shadow-purple-600/30' 
+                                : 'bg-zinc-900/90 text-zinc-400 border-zinc-800 hover:text-white hover:border-zinc-700'
+                        }"
+                    >
+                        ${cat === 'APK / Móvil' ? '<i class="fa-brands fa-android mr-1 text-neonGreen"></i>' : ''}${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            renderCategories();
+            renderGames();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            renderGames();
+        }
+
+        function resetFilters() {
+            currentCategory = 'Todos';
+            searchQuery = '';
+            document.getElementById('searchInput').value = '';
+            renderCategories();
+            renderGames();
+        }
+
+        // --- RENDERIZADO DEL CATÁLOGO ---
+        function renderGames() {
+            const grid = document.getElementById('gamesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const resultsCount = document.getElementById('resultsCount');
+
+            const filtered = games.filter(g => {
+                const matchesCat = currentCategory === 'Todos' || g.category === currentCategory;
+                const matchesSearch = g.title.toLowerCase().includes(searchQuery) || 
+                                      g.description.toLowerCase().includes(searchQuery) ||
+                                      g.category.toLowerCase().includes(searchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            resultsCount.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'juego' : 'juegos'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(game => {
+                const isFree = Number(game.price) === 0;
+                const hasCustomImage = game.imageUrl && game.imageUrl.trim() !== '';
+
+                return `
+                    <article class="bg-darkCard border border-zinc-800/90 rounded-2xl overflow-hidden flex flex-col card-hover group">
+                        <!-- Portada / Header visual -->
+                        <div onclick="openGameDetail('${game.id}')" class="relative h-44 cursor-pointer overflow-hidden bg-gradient-to-br ${game.gradient || 'from-purple-900 to-zinc-950'} flex items-center justify-center">
+                            ${hasCustomImage 
+                                ? `<img src="${game.imageUrl}" alt="${escapeHtml(game.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.style.display='none'">` 
+                                : `<i class="fa-solid ${game.icon || 'fa-gamepad'} text-5xl text-white/80 group-hover:scale-110 group-hover:text-cyan-300 transition-all duration-300 drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]"></i>`
+                            }
+                            
+                            <!-- Badge Categoría -->
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 text-[10px] font-bold uppercase tracking-wider text-zinc-200">
+                                ${escapeHtml(game.category)}
+                            </span>
+
+                            <!-- Badge Precio / Gratis -->
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-gaming font-bold shadow-md ${
+                                isFree 
+                                    ? 'bg-emerald-500 text-zinc-950' 
+                                    : 'bg-purple-600 text-white'
+                            }">
+                                ${isFree ? 'GRATIS' : `$${Number(game.price).toFixed(2)}`}
+                            </span>
+
+                            <!-- Plataforma y tamaño -->
+                            <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] font-medium text-white/90">
+                                <span class="bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-md flex items-center gap-1">
+                                    ${game.platform.includes('Android') ? '<i class="fa-brands fa-android text-neonGreen"></i>' : '<i class="fa-solid fa-desktop text-cyan-400"></i>'}
+                                    ${escapeHtml(game.platform)}
+                                </span>
+                                <span class="bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-md">
+                                    ${escapeHtml(game.size || 'N/A')}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Información -->
+                        <div class="p-4 flex-1 flex flex-col">
+                            <h3 onclick="openGameDetail('${game.id}')" class="font-gaming font-bold text-base text-white hover:text-purple-400 cursor-pointer transition-colors line-clamp-1">
+                                ${escapeHtml(game.title)}
+                            </h3>
+                            <p class="text-zinc-400 text-xs mt-1.5 line-clamp-2 flex-1">
+                                ${escapeHtml(game.description)}
+                            </p>
+
+                            <!-- Botón de acción -->
+                            <div class="mt-4 pt-3 border-t border-zinc-800/80 flex items-center gap-2">
+                                ${isFree 
+                                    ? `<button onclick="downloadGame('${game.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20">
+                                            <i class="fa-solid fa-download"></i> Descargar APK
+                                       </button>`
+                                    : `<button onclick="addToCart('${game.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-lg shadow-purple-600/20">
+                                            <i class="fa-solid fa-cart-plus"></i> Agregar al carrito
+                                       </button>`
+                                }
+                                <button onclick="openGameDetail('${game.id}')" class="p-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors" title="Ver detalles">
+                                    <i class="fa-solid fa-circle-info text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // --- DESCARGA DE APK / JUEGO ---
+        function downloadGame(gameId) {
+            const game = games.find(g => g.id === gameId);
+            if (!game) return;
+
+            // 1. Si el APK fue subido en esta sesión como Blob
+            if (sessionApkBlobs[game.id]) {
+                const a = document.createElement('a');
+                a.href = sessionApkBlobs[game.id].url;
+                a.download = sessionApkBlobs[game.id].fileName || `${game.title.replace(/\s+/g, '_')}.apk`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast(`Iniciando descarga de ${game.title}...`, 'success');
+                return;
+            }
+
+            // 2. Si tiene un enlace externo real
+            if (game.downloadUrl && (game.downloadUrl.startsWith('http://') || game.downloadUrl.startsWith('https://'))) {
+                window.open(game.downloadUrl, '_blank', 'noopener,noreferrer');
+                showToast(`Abriendo enlace de descarga de ${game.title}`, 'success');
+                return;
+            }
+
+            // 3. Si es un juego de demostración precargado
+            showToast(`Descarga simulada de "${game.title}" (${game.platform}). ¡Sube tu propio .apk en el Panel Admin!`, 'info');
+        }
+
+        // --- MODAL DE DETALLES ---
+        function openGameDetail(gameId) {
+            const game = games.find(g => g.id === gameId);
+            if (!game) return;
+
+            const isFree = Number(game.price) === 0;
+            const hasCustomImage = game.imageUrl && game.imageUrl.trim() !== '';
+
+            const content = document.getElementById('gameDetailContent');
+            content.innerHTML = `
+                <div class="relative h-56 sm:h-64 bg-gradient-to-br ${game.gradient || 'from-purple-900 to-zinc-950'} flex items-center justify-center overflow-hidden">
+                    ${hasCustomImage 
+                        ? `<img src="${game.imageUrl}" alt="${escapeHtml(game.title)}" class="w-full h-full object-cover">` 
+                        : `<i class="fa-solid ${game.icon || 'fa-gamepad'} text-7xl text-white/80 drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]"></i>`
+                    }
+                    <button onclick="closeGameDetail()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center backdrop-blur-md transition-colors">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <span class="absolute bottom-4 left-6 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md text-xs font-bold text-cyan-400 border border-white/10">
+                        ${escapeHtml(game.category)}
+                    </span>
+                </div>
+
+                <div class="p-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-gaming text-2xl font-bold text-white">${escapeHtml(game.title)}</h2>
+                            <p class="text-xs text-zinc-400 mt-0.5">Publicado por <span class="text-purple-400 font-semibold">XD STUDIOS</span></p>
+                        </div>
+                        <div class="font-gaming text-2xl font-black ${isFree ? 'text-neonGreen' : 'text-purple-400'}">
+                            ${isFree ? 'GRATIS' : `$${Number(game.price).toFixed(2)}`}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+                            <span class="block text-[10px] text-zinc-500 uppercase font-semibold">Plataforma</span>
+                            <span class="text-xs font-bold text-white mt-0.5 block">${escapeHtml(game.platform)}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+                            <span class="block text-[10px] text-zinc-500 uppercase font-semibold">Versión</span>
+                            <span class="text-xs font-bold text-white mt-0.5 block">v${escapeHtml(game.version || '1.0')}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+                            <span class="block text-[10px] text-zinc-500 uppercase font-semibold">Tamaño</span>
+                            <span class="text-xs font-bold text-white mt-0.5 block">${escapeHtml(game.size || 'N/A')}</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-sm font-bold text-white mb-1.5">Descripción</h4>
+                        <p class="text-zinc-300 text-sm leading-relaxed">${escapeHtml(game.description)}</p>
+                    </div>
+
+                    <div class="pt-2 flex gap-3">
+                        ${isFree 
+                            ? `<button onclick="downloadGame('${game.id}')" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-download"></i> Descargar APK Ahora
+                               </button>`
+                            : `<button onclick="addToCart('${game.id}'); closeGameDetail();" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-bold text-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-cart-plus"></i> Agregar al Carrito
+                               </button>`
+                        }
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('gameDetailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGameDetail() {
+            const modal = document.getElementById('gameDetailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- PANEL DE ADMIN / SUBIR APK ---
+        function openAdminModal() {
+            const modal = document.getElementById('adminModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderAdminGamesList();
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('adminModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchAdminTab(tab) {
+            const tabUpload = document.getElementById('tabUpload');
+            const tabManage = document.getElementById('tabManage');
+            const secUpload = document.getElementById('adminUploadSection');
+            const secManage = document.getElementById('adminManageSection');
+
+            if (tab === 'upload') {
+                tabUpload.classList.add('border-purple-500', 'text-purple-400');
+                tabUpload.classList.remove('border-transparent', 'text-zinc-400');
+                tabManage.classList.remove('border-purple-500', 'text-purple-400');
+                tabManage.classList.add('border-transparent', 'text-zinc-400');
+                secUpload.classList.remove('hidden');
+                secManage.classList.add('hidden');
+            } else {
+                tabManage.classList.add('border-purple-500', 'text-purple-400');
+                tabManage.classList.remove('border-transparent', 'text-zinc-400');
+                tabUpload.classList.remove('border-purple-500', 'text-purple-400');
+                tabUpload.classList.add('border-transparent', 'text-zinc-400');
+                secManage.classList.remove('hidden');
+                secUpload.classList.add('hidden');
+                renderAdminGamesList();
+            }
+        }
+
+        function handleApkFileSelect(input) {
+            const file = input.files[0];
+            const label = document.getElementById('apkFileLabel');
+            const sizeInfo = document.getElementById('apkFileSizeInfo');
+            const sizeInput = document.getElementById('newFileSize');
+
+            if (file) {
+                pendingApkFile = file;
+                const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                label.innerHTML = `<span class="font-bold text-neonGreen"><i class="fa-solid fa-check-circle mr-1"></i> ${escapeHtml(file.name)}</span>`;
+                sizeInfo.textContent = `Tamaño detectado: ${sizeMB} MB`;
+                sizeInput.value = `${sizeMB} MB`;
+            } else {
+                pendingApkFile = null;
+                label.innerHTML = `<span class="font-semibold text-emerald-400">Haz clic para seleccionar tu .apk</span> desde este dispositivo`;
+                sizeInfo.textContent = `El archivo funcionará para descargar durante esta sesión`;
+            }
+        }
+
+        function handleImageFileSelect(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                pendingImageDataUrl = e.target.result;
+                document.getElementById('imagePreview').src = pendingImageDataUrl;
+                document.getElementById('imagePreviewBox').classList.remove('hidden');
+                document.getElementById('imagePreviewBox').classList.add('flex');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewImageUrl(url) {
+            const box = document.getElementById('imagePreviewBox');
+            const img = document.getElementById('imagePreview');
+            if (url.trim()) {
+                pendingImageDataUrl = '';
+                img.src = url.trim();
+                box.classList.remove('hidden');
+                box.classList.add('flex');
+            } else if (!pendingImageDataUrl) {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }
+        }
+
+        function handleAddGame(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('newTitle').value.trim();
+            const category = document.getElementById('newCategory').value;
+            const price = parseFloat(document.getElementById('newPrice').value) || 0;
+            const platform = document.getElementById('newPlatform').value;
+            const version = document.getElementById('newVersion').value.trim() || '1.0.0';
+            const description = document.getElementById('newDescription').value.trim();
+            const imageUrlInput = document.getElementById('newImageUrl').value.trim();
+            const downloadUrl = document.getElementById('newDownloadUrl').value.trim();
+            const fileSize = document.getElementById('newFileSize').value.trim() || 'N/A';
+
+            const newId = 'xd-custom-' + Date.now();
+
+            // Si el usuario seleccionó un archivo .apk local, creamos un Blob URL para esta sesión
+            if (pendingApkFile) {
+                const blobUrl = URL.createObjectURL(pendingApkFile);
+                sessionApkBlobs[newId] = {
+                    url: blobUrl,
+                    fileName: pendingApkFile.name
+                };
+            }
+
+            const gradients = [
+                'from-purple-900 via-indigo-950 to-zinc-950',
+                'from-cyan-900 via-teal-950 to-zinc-950',
+                'from-fuchsia-900 via-purple-950 to-zinc-950',
+                'from-emerald-900 via-zinc-900 to-black'
+            ];
+
+            const newGame = {
+                id: newId,
+                title,
+                category,
+                price,
+                platform,
+                version,
+                size: fileSize,
+                description,
+                gradient: gradients[Math.floor(Math.random() * gradients.length)],
+                icon: platform.includes('Android') ? 'fa-mobile-screen' : 'fa-gamepad',
+                imageUrl: pendingImageDataUrl || imageUrlInput || '',
+                downloadUrl: downloadUrl || '',
+                isCustom: true
+            };
+
+            games.unshift(newGame);
+            saveGamesToStorage();
+            renderGames();
+            renderAdminGamesList();
+
+            // Limpiar formulario
+            document.getElementById('addGameForm').reset();
+            pendingApkFile = null;
+            pendingImageDataUrl = '';
+            document.getElementById('imagePreviewBox').classList.add('hidden');
+            document.getElementById('apkFileLabel').innerHTML = `<span class="font-semibold text-emerald-400">Haz clic para seleccionar tu .apk</span> desde este dispositivo`;
+            document.getElementById('apkFileSizeInfo').textContent = `El archivo funcionará para descargar durante esta sesión`;
+
+            closeAdminModal();
+            showToast(`¡"${title}" fue publicado en XD STUDIOS!`, 'success');
+        }
+
+        function renderAdminGamesList() {
+            const list = document.getElementById('adminGamesList');
+            document.getElementById('adminTotalGames').textContent = games.length;
+
+            list.innerHTML = games.map(g => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+                    <div class="min-w-0">
+                        <h4 class="text-sm font-bold text-white truncate">${escapeHtml(g.title)}</h4>
+                        <p class="text-xs text-zinc-400">${escapeHtml(g.category)} · ${escapeHtml(g.platform)} · ${Number(g.price) === 0 ? '<span class="text-neonGreen">Gratis</span>' : `$${Number(g.price).toFixed(2)}`}</p>
+                    </div>
+                    <button onclick="deleteGame('${g.id}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/30 border border-red-500/30 text-red-400 text-xs font-semibold transition-colors">
+                        <i class="fa-solid fa-trash mr-1"></i> Eliminar
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function deleteGame(gameId) {
+            games = games.filter(g => g.id !== gameId);
+            cart = cart.filter(item => item.id !== gameId);
+            if (sessionApkBlobs[gameId]) {
+                URL.revokeObjectURL(sessionApkBlobs[gameId].url);
+                delete sessionApkBlobs[gameId];
+            }
+            saveGamesToStorage();
+            saveCartToStorage();
+            renderGames();
+            renderAdminGamesList();
+            updateCartUI();
+            showToast('Juego eliminado del catálogo.', 'info');
+        }
+
+        // --- CARRITO DE COMPRAS ---
+        function toggleCartDrawer(show) {
+            const overlay = document.getElementById('cartOverlay');
+            const drawer = document.getElementById('cartDrawer');
+            if (show) {
+                overlay.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                overlay.classList.add('hidden');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        function addToCart(gameId) {
+            const game = games.find(g => g.id === gameId);
+            if (!game) return;
+
+            const existing = cart.find(item => item.id === gameId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: game.id, title: game.title, price: Number(game.price), platform: game.platform, qty: 1 });
+            }
+
+            saveCartToStorage();
+            updateCartUI();
+            showToast(`"${game.title}" añadido al carrito.`, 'success');
+        }
+
+        function removeFromCart(gameId) {
+            cart = cart.filter(item => item.id !== gameId);
+            saveCartToStorage();
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const countEl = document.getElementById('cartCount');
+            const container = document.getElementById('cartItemsContainer');
+            const totalEl = document.getElementById('cartTotal');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            countEl.textContent = totalItems;
+            totalEl.textContent = `$${totalPrice.toFixed(2)}`;
+            checkoutBtn.disabled = cart.length === 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-zinc-500">
+                        <i class="fa-solid fa-basket-shopping text-4xl mb-3 opacity-40"></i>
+                        <p class="text-sm font-medium">Tu carrito está vacío</p>
+                        <p class="text-xs mt-1">Agrega juegos de pago para comprarlos aquí.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h4 class="text-sm font-bold text-white truncate">${escapeHtml(item.title)}</h4>
+                        <p class="text-xs text-zinc-400">${escapeHtml(item.platform)} · Cant: ${item.qty}</p>
+                        <span class="text-xs font-gaming font-bold text-cyan-400">$${(item.price * item.qty).toFixed(2)}</span>
+                    </div>
+                    <button onclick="removeFromCart('${item.id}')" class="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors" title="Quitar">
+                        <i class="fa-solid fa-trash text-sm"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // --- CHECKOUT ---
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            toggleCartDrawer(false);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            document.getElementById('checkoutTotalAmount').textContent = `$${totalPrice.toFixed(2)}`;
+            document.getElementById('checkoutFormView').classList.remove('hidden');
+            document.getElementById('checkoutSuccessView').classList.add('hidden');
+
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function processCheckout() {
+            const method = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'Pago Móvil';
+            const purchasedItems = [...cart];
+
+            document.getElementById('checkoutFormView').classList.add('hidden');
+            document.getElementById('checkoutSuccessView').classList.remove('hidden');
+            document.getElementById('checkoutSuccessText').textContent = `Pago simulado aprobado mediante ${method}. Ya puedes descargar tus juegos:`;
+
+            const list = document.getElementById('purchasedDownloadsList');
+            list.innerHTML = purchasedItems.map(item => `
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="text-white font-medium truncate">${escapeHtml(item.title)}</span>
+                    <button onclick="downloadGame('${item.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold">
+                        <i class="fa-solid fa-download mr-1"></i> Descargar
+                    </button>
+                </div>
+            `).join('');
+
+            // Vaciar carrito tras compra
+            cart = [];
+            saveCartToStorage();
+            updateCartUI();
+        }
+
+        // --- UTILIDADES ---
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const colors = {
+                success: 'border-emerald-500/60 bg-zinc-900 text-emerald-300',
+                warning: 'border-amber-500/60 bg-zinc-900 text-amber-300',
+                info: 'border-purple-500/60 bg-zinc-900 text-purple-200'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-circle-info text-cyan-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl text-xs font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
